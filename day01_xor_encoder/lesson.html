@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 — XOR Payload Encoder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0e10;
+    --bg-elevated: #14171b;
+    --bg-code: #1a1e24;
+    --text: #c8cdd3;
+    --text-muted: #6b7280;
+    --text-heading: #e4e8ec;
+    --accent: #4ade80;
+    --accent-dim: #22613e;
+    --border: #232830;
+    --inline-code-bg: #1e232a;
+    --callout-bg: #161c24;
+    --callout-border: #2a3444;
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f7f8fa;
+      --bg-elevated: #ffffff;
+      --bg-code: #f0f2f5;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --text-heading: #0f1419;
+      --accent: #16a34a;
+      --accent-dim: #dcfce7;
+      --border: #e2e5ea;
+      --inline-code-bg: #e8ecf0;
+      --callout-bg: #f0fdf4;
+      --callout-border: #bbf7d0;
+      color-scheme: light;
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 17px; scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.72;
+    padding: 0 16px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 3rem 0 6rem;
+  }
+
+  .day-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    line-height: 1.2;
+    text-wrap: balance;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-heading);
+    margin: 2.5rem 0 1rem;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-heading);
+    margin: 2rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 1rem; }
+  strong { color: var(--text-heading); font-weight: 600; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82em;
+    background: var(--inline-code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1rem 0 1.5rem;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    font-size: 0.82rem;
+  }
+
+  .c { color: var(--text-muted); }
+  .k { color: #c084fc; }
+  .s { color: #fbbf24; }
+  .n { color: #60a5fa; }
+  .b { color: #4ade80; }
+  .o { color: #f472b6; }
+
+  .callout {
+    background: var(--callout-bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.2rem;
+    margin: 1.5rem 0;
+  }
+
+  .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+
+  .callout p:last-child { margin-bottom: 0; }
+
+  .callout-warning { border-left-color: #f59e0b; }
+  .callout-warning .callout-label { color: #f59e0b; }
+
+  ul, ol { margin: 0.5rem 0 1.2rem 1.4rem; }
+  li { margin-bottom: 0.4rem; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+
+  .toc {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .toc-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+
+  .toc ol { margin: 0; padding-left: 1.2rem; }
+  .toc li { margin-bottom: 0.3rem; }
+
+  .toc a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+
+  .toc a:hover { text-decoration: underline; }
+
+  .task-box {
+    background: var(--bg-elevated);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .task-box h3 {
+    color: var(--accent);
+    margin-top: 0;
+  }
+
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="day-label">Day 01 / 28 — Python Offsec</div>
+<h1>XOR Payload Encoder</h1>
+<p class="subtitle">Learn Python fundamentals by building the most universal tool in every APT's arsenal.</p>
+
+<div class="toc">
+  <div class="toc-title">What you'll learn</div>
+  <ol>
+    <li><a href="#running">Running Python</a></li>
+    <li><a href="#variables">Variables &amp; Types</a></li>
+    <li><a href="#bytes">Bytes — The Language of Offsec</a></li>
+    <li><a href="#xor">The XOR Operation</a></li>
+    <li><a href="#loops">Loops</a></li>
+    <li><a href="#conditionals">Conditionals</a></li>
+    <li><a href="#lists">Lists &amp; Building Results</a></li>
+    <li><a href="#fileio">File I/O</a></li>
+    <li><a href="#fstrings">f-strings</a></li>
+    <li><a href="#together">Putting It All Together</a></li>
+    <li><a href="#task">Your Task</a></li>
+  </ol>
+</div>
+
+<div class="callout">
+  <div class="callout-label">Why this matters</div>
+  <p>Every piece of malware that has ever existed uses XOR encoding. CobaltStrike, Metasploit, custom APT implants — all of them have XOR somewhere in the chain. It's the simplest way to make a payload look like random garbage to antivirus and EDR. Today you build one from scratch, and you'll understand every byte of what it does.</p>
+</div>
+
+<!-- ==================== SECTION 1 ==================== -->
+<hr class="divider">
+<h2 id="running">1. Running Python</h2>
+
+<p>Open your terminal. You have two ways to run Python:</p>
+
+<h3>Interactive mode (REPL)</h3>
+<p>Type <code>python3</code> and you're in. You type Python, it runs it line by line. Good for testing small things.</p>
+
+<pre><code><span class="c">$ python3</span>
+<span class="o">>>></span> <span class="n">2</span> + <span class="n">2</span>
+<span class="n">4</span>
+<span class="o">>>></span> <span class="b">print</span>(<span class="s">"hello"</span>)
+hello
+<span class="o">>>></span> <span class="b">exit</span>()</code></pre>
+
+<p>The <code>>>></code> is the Python prompt — it means Python is waiting for your input. You don't type the <code>>>></code> yourself.</p>
+
+<h3>Running a file</h3>
+<p>Your actual code goes in <code>.py</code> files. Create a file, write Python in it, run it:</p>
+
+<pre><code><span class="c"># create a file called test.py with one line in it</span>
+<span class="c">$ echo 'print("hello from a file")' > test.py</span>
+
+<span class="c"># run it</span>
+<span class="c">$ python3 test.py</span>
+hello from a file</code></pre>
+
+<p>No compiling. No build step. No semicolons at the end of lines. You write it, you run it.</p>
+
+<div class="callout">
+  <div class="callout-label">Try it now</div>
+  <p>Open your terminal right now. Type <code>python3</code>, type <code>2 + 2</code>, then type <code>exit()</code>. That's your first Python. Everything from here builds on this.</p>
+</div>
+
+<!-- ==================== SECTION 2 ==================== -->
+<hr class="divider">
+<h2 id="variables">2. Variables &amp; Types</h2>
+
+<p>A variable is a name that points to a value in memory. Unlike C or Java, you don't declare what type it is — Python figures that out from whatever you assign.</p>
+
+<pre><code>key <span class="o">=</span> <span class="n">0x41</span>              <span class="c"># integer (hex literal, value 65)</span>
+filename <span class="o">=</span> <span class="s">"payload.bin"</span> <span class="c"># string (text)</span>
+timeout <span class="o">=</span> <span class="n">1.5</span>             <span class="c"># float (decimal number)</span>
+verbose <span class="o">=</span> <span class="k">True</span>            <span class="c"># boolean (True or False)</span></code></pre>
+
+<p>That's it. No <code>int</code>, no <code>char*</code>, no <code>let</code>, no <code>var</code>. Just <strong>name = value</strong>.</p>
+
+<p>The <code>#</code> starts a comment — Python ignores everything after it on that line.</p>
+
+<h3>How assignment works</h3>
+
+<p>The <code>=</code> sign means "make this name point to this value." It's not math equality — it's a command.</p>
+
+<pre><code>x <span class="o">=</span> <span class="n">10</span>        <span class="c"># x now points to 10</span>
+x <span class="o">=</span> <span class="n">20</span>        <span class="c"># x now points to 20 (the 10 is gone)</span>
+x <span class="o">=</span> x <span class="o">+</span> <span class="n">5</span>     <span class="c"># take the current value of x (20), add 5, point x to 25</span>
+x <span class="o">+=</span> <span class="n">5</span>        <span class="c"># shorthand for the same thing: x = x + 5 → 30</span></code></pre>
+
+<h3>Numbers</h3>
+
+<p>Python integers have <strong>no size limit</strong>. They grow as big as they need to. No overflow, no wrapping, no segfault.</p>
+
+<pre><code>decimal <span class="o">=</span> <span class="n">255</span>
+hexadecimal <span class="o">=</span> <span class="n">0xFF</span>       <span class="c"># same value, hex notation</span>
+binary <span class="o">=</span> <span class="n">0b11111111</span>      <span class="c"># same value, binary notation</span>
+big <span class="o">=</span> <span class="n">2</span> <span class="o">**</span> <span class="n">64</span>              <span class="c"># ** is exponent. No overflow. Just works.</span></code></pre>
+
+<p><strong>Math operators:</strong></p>
+
+<pre><code><span class="n">10</span> <span class="o">+</span> <span class="n">3</span>     <span class="c"># 13       addition</span>
+<span class="n">10</span> <span class="o">-</span> <span class="n">3</span>     <span class="c"># 7        subtraction</span>
+<span class="n">10</span> <span class="o">*</span> <span class="n">3</span>     <span class="c"># 30       multiplication</span>
+<span class="n">10</span> <span class="o">/</span> <span class="n">3</span>     <span class="c"># 3.333…   division (always gives a float)</span>
+<span class="n">10</span> <span class="o">//</span> <span class="n">3</span>    <span class="c"># 3        integer division (drops decimal)</span>
+<span class="n">10</span> <span class="o">%</span> <span class="n">3</span>     <span class="c"># 1        modulo (remainder) ← critical for rolling XOR</span>
+<span class="n">2</span> <span class="o">**</span> <span class="n">8</span>     <span class="c"># 256      exponent</span></code></pre>
+
+<p>Hex notation (<code>0xFF</code>) is everywhere in offsec — shellcode bytes, memory addresses, byte values. Python handles it natively.</p>
+
+<h3>Strings</h3>
+
+<p>Text data. Single or double quotes — doesn't matter, they're the same.</p>
+
+<pre><code>name <span class="o">=</span> <span class="s">"beacon"</span>
+also_name <span class="o">=</span> <span class="s">'beacon'</span>     <span class="c"># identical</span>
+
+<span class="c"># combine strings with +</span>
+full <span class="o">=</span> <span class="s">"my_"</span> <span class="o">+</span> <span class="s">"implant"</span>  <span class="c"># "my_implant"</span>
+
+<span class="c"># get the length</span>
+<span class="b">len</span>(<span class="s">"hello"</span>)              <span class="c"># 5</span></code></pre>
+
+<h3>Checking types</h3>
+
+<p>You can always ask Python what type something is:</p>
+
+<pre><code><span class="b">type</span>(<span class="n">42</span>)         <span class="c"># &lt;class 'int'&gt;</span>
+<span class="b">type</span>(<span class="s">"hello"</span>)    <span class="c"># &lt;class 'str'&gt;</span>
+<span class="b">type</span>(<span class="n">3.14</span>)       <span class="c"># &lt;class 'float'&gt;</span>
+<span class="b">type</span>(<span class="k">True</span>)       <span class="c"># &lt;class 'bool'&gt;</span>
+<span class="b">type</span>(<span class="s">b"\x41"</span>)   <span class="c"># &lt;class 'bytes'&gt;</span></code></pre>
+
+<!-- ==================== SECTION 3 ==================== -->
+<hr class="divider">
+<h2 id="bytes">3. Bytes — The Language of Offsec</h2>
+
+<p>This is the most important type you'll learn today. <strong>Everything in offensive security is bytes.</strong> Shellcode, network packets, encrypted data, file contents, payloads — all bytes. Strings are for printing messages to the screen. When you're XORing a payload, you're working with bytes.</p>
+
+<h3>What bytes look like</h3>
+
+<pre><code><span class="c"># a bytes literal starts with b before the quote</span>
+shellcode <span class="o">=</span> <span class="s">b"\x90\x90\x31\xc0"</span>   <span class="c"># 4 bytes: two NOPs, xor eax eax</span>
+key_bytes <span class="o">=</span> <span class="s">b"\x41\x42\x43"</span>       <span class="c"># ABC in ASCII (0x41=A, 0x42=B, 0x43=C)</span>
+empty <span class="o">=</span> <span class="s">b""</span>                       <span class="c"># zero bytes</span></code></pre>
+
+<p><code>\x41</code> means "the byte with hex value 41." Each <code>\xNN</code> is exactly one byte. The hex value can be 00 through FF (0 through 255 in decimal).</p>
+
+<h3>Strings vs bytes — the critical difference</h3>
+
+<pre><code><span class="c"># STRING: Python sees characters (text for humans)</span>
+text <span class="o">=</span> <span class="s">"hello"</span>
+
+<span class="c"># BYTES: Python sees raw byte values (data for machines)</span>
+data <span class="o">=</span> <span class="s">b"\x68\x65\x6c\x6c\x6f"</span>
+
+<span class="c"># these represent the same content (h=0x68, e=0x65, l=0x6c, o=0x6f)</span>
+<span class="c"># but Python treats them as COMPLETELY DIFFERENT types</span>
+<span class="c"># you CANNOT mix them in operations — Python will throw an error</span></code></pre>
+
+<div class="callout callout-warning">
+  <div class="callout-label">Rule</div>
+  <p>When you're doing crypto, encoding, XOR, or anything with payloads → use <code>bytes</code>.<br>
+  When you're printing messages to the user → use <code>str</code>.<br>
+  Never mix them. If you try to XOR a string, Python will error.</p>
+</div>
+
+<h3>Accessing individual bytes</h3>
+
+<p>You use square brackets with an index (position number, starting from 0):</p>
+
+<pre><code>data <span class="o">=</span> <span class="s">b"\x90\x41\x42\x43"</span>
+
+data[<span class="n">0</span>]     <span class="c"># 144  (that's 0x90 in decimal)</span>
+data[<span class="n">1</span>]     <span class="c"># 65   (0x41)</span>
+data[<span class="n">2</span>]     <span class="c"># 66   (0x42)</span>
+data[<span class="n">3</span>]     <span class="c"># 67   (0x43)</span>
+data[<span class="n">-1</span>]    <span class="c"># 67   (negative index = count from end: -1 is last)</span>
+data[<span class="n">-2</span>]    <span class="c"># 66   (-2 is second to last)</span>
+
+<span class="b">len</span>(data)   <span class="c"># 4    (number of bytes)</span></code></pre>
+
+<p><strong>Key insight:</strong> When you index into <code>bytes</code>, you get back an <strong>integer</strong> (0–255), not another bytes object. This is exactly what you need for XOR — the <code>^</code> operator works on integers.</p>
+
+<h3>Slicing — grabbing a range of bytes</h3>
+
+<pre><code>data <span class="o">=</span> <span class="s">b"\x10\x20\x30\x40\x50"</span>
+
+data[<span class="n">1</span>:<span class="n">3</span>]    <span class="c"># b'\x20\x30'  (index 1 up to but NOT including 3)</span>
+data[:<span class="n">3</span>]     <span class="c"># b'\x10\x20\x30'  (from start to index 3)</span>
+data[<span class="n">2</span>:]     <span class="c"># b'\x30\x40\x50'  (from index 2 to end)</span>
+data[:<span class="n">16</span>]    <span class="c"># first 16 bytes (you'll use this to preview payloads)</span></code></pre>
+
+<h3>Converting between types</h3>
+
+<pre><code><span class="c"># string → bytes</span>
+<span class="s">"hello"</span>.encode()       <span class="c"># b'hello'</span>
+
+<span class="c"># bytes → string</span>
+<span class="s">b"hello"</span>.decode()      <span class="c"># 'hello'</span>
+
+<span class="c"># list of integers → bytes</span>
+<span class="b">bytes</span>([<span class="n">0x41</span>, <span class="n">0x42</span>])    <span class="c"># b'AB'</span>
+
+<span class="c"># hex string → bytes</span>
+<span class="b">bytes</span>.fromhex(<span class="s">"DEADBEEF"</span>)  <span class="c"># b'\xde\xad\xbe\xef'</span>
+
+<span class="c"># bytes → hex string</span>
+<span class="s">b"\xde\xad"</span>.hex()      <span class="c"># 'dead'</span>
+
+<span class="c"># integer → hex string</span>
+<span class="b">hex</span>(<span class="n">255</span>)                <span class="c"># '0xff'</span>
+
+<span class="c"># hex string → integer</span>
+<span class="b">int</span>(<span class="s">"ff"</span>, <span class="n">16</span>)           <span class="c"># 255  (the 16 means "base 16 / hexadecimal")</span></code></pre>
+
+<!-- ==================== SECTION 4 ==================== -->
+<hr class="divider">
+<h2 id="xor">4. The XOR Operation</h2>
+
+<p>XOR (<code>^</code> in Python) compares two numbers bit by bit. For each pair of bits:</p>
+<ul>
+  <li>Same bits → <strong>0</strong></li>
+  <li>Different bits → <strong>1</strong></li>
+</ul>
+
+<pre><code><span class="c"># binary to see it clearly</span>
+  <span class="n">0b1100</span>     <span class="c"># 12</span>
+<span class="o">^</span> <span class="n">0b1010</span>     <span class="c"># 10</span>
+<span class="c">--------</span>
+  <span class="n">0b0110</span>     <span class="c"># 6</span>
+
+<span class="c"># in hex</span>
+<span class="n">0x41</span> <span class="o">^</span> <span class="n">0xFF</span>     <span class="c"># 0xBE</span>
+
+<span class="c"># in decimal (same thing, just different notation)</span>
+<span class="n">65</span> <span class="o">^</span> <span class="n">255</span>        <span class="c"># 190</span></code></pre>
+
+<h3>The magic property: XOR is its own inverse</h3>
+
+<p>If you XOR data with a key, XORing the result with <strong>the same key</strong> gives you the original data back. One function encrypts AND decrypts. This is why every APT on the planet uses it.</p>
+
+<pre><code>original <span class="o">=</span> <span class="n">0x41</span>
+key <span class="o">=</span> <span class="n">0xAA</span>
+
+encrypted <span class="o">=</span> original <span class="o">^</span> key    <span class="c"># 0xEB — looks like garbage</span>
+decrypted <span class="o">=</span> encrypted <span class="o">^</span> key   <span class="c"># 0x41 — back to original!</span>
+
+<span class="b">print</span>(decrypted <span class="o">==</span> original)   <span class="c"># True</span></code></pre>
+
+<p>Prove it to yourself in the REPL:</p>
+<pre><code><span class="c">$ python3</span>
+<span class="o">>>></span> <span class="n">0x41</span> <span class="o">^</span> <span class="n">0xAA</span>
+<span class="n">235</span>
+<span class="o">>>></span> <span class="n">235</span> <span class="o">^</span> <span class="n">0xAA</span>
+<span class="n">65</span>
+<span class="o">>>></span> <span class="b">hex</span>(<span class="n">65</span>)
+<span class="s">'0x41'</span>    <span class="c"># back to the original</span></code></pre>
+
+<h3>Single-byte XOR</h3>
+
+<p>XOR every byte of your data with one key byte. Simple, but only 256 possible keys — trivially brute forced by any analyst.</p>
+
+<pre><code>data <span class="o">=</span> <span class="s">b"\x48\x65\x6c\x6c\x6f"</span>   <span class="c"># "Hello" as bytes</span>
+key <span class="o">=</span> <span class="n">0xAA</span>
+
+<span class="c"># XOR each byte with the same key:</span>
+<span class="c"># data[0] ^ key  =  0x48 ^ 0xAA  =  0xE2</span>
+<span class="c"># data[1] ^ key  =  0x65 ^ 0xAA  =  0xCF</span>
+<span class="c"># data[2] ^ key  =  0x6c ^ 0xAA  =  0xC6</span>
+<span class="c"># ...and so on for every byte</span></code></pre>
+
+<h3>Multi-byte (rolling) XOR</h3>
+
+<p>Use a multi-byte key and cycle through it. This is what real malware uses. Byte 0 of data gets XORed with byte 0 of key, byte 1 with byte 1, etc. When you reach the end of the key, wrap around to the start.</p>
+
+<pre><code>data <span class="o">=</span> <span class="s">b"\x48\x65\x6c\x6c\x6f"</span>    <span class="c"># 5 bytes of data</span>
+key <span class="o">=</span>  <span class="s">b"\xAA\xBB\xCC"</span>             <span class="c"># 3-byte key</span>
+
+<span class="c"># byte 0: data[0] ^ key[0]  =  0x48 ^ 0xAA</span>
+<span class="c"># byte 1: data[1] ^ key[1]  =  0x65 ^ 0xBB</span>
+<span class="c"># byte 2: data[2] ^ key[2]  =  0x6c ^ 0xCC</span>
+<span class="c"># byte 3: data[3] ^ key[0]  =  0x6c ^ 0xAA  ← wrapped around!</span>
+<span class="c"># byte 4: data[4] ^ key[1]  =  0x6f ^ 0xBB</span></code></pre>
+
+<h3>The modulo trick for wrapping</h3>
+
+<p>The <strong>modulo operator</strong> (<code>%</code>) gives the remainder of division. This is how you cycle the key:</p>
+
+<pre><code><span class="c"># key has 3 bytes (indexes 0, 1, 2)</span>
+<span class="c"># for data index i, the key index is: i % len(key)</span>
+
+<span class="c"># i=0: 0 % 3 = 0 → key[0]</span>
+<span class="c"># i=1: 1 % 3 = 1 → key[1]</span>
+<span class="c"># i=2: 2 % 3 = 2 → key[2]</span>
+<span class="c"># i=3: 3 % 3 = 0 → key[0]  (wrapped!)</span>
+<span class="c"># i=4: 4 % 3 = 1 → key[1]</span>
+<span class="c"># i=5: 5 % 3 = 2 → key[2]</span>
+<span class="c"># i=6: 6 % 3 = 0 → key[0]  (wrapped again!)</span>
+<span class="c"># ...pattern repeats forever</span></code></pre>
+
+<p>This works for any key length. A 1-byte key? <code>i % 1</code> is always 0 — it uses the same byte every time. A 16-byte key? It cycles through all 16 and wraps. The same code handles both.</p>
+
+<div class="callout">
+  <div class="callout-label">Why multi-byte keys matter</div>
+  <p>Single-byte XOR has 256 possible keys — an analyst can try all of them in under a second. A 4-byte key has 2<sup>32</sup> (~4 billion) possibilities. An 8-byte key has 2<sup>64</sup>. APT groups use longer keys specifically to slow down reverse engineers.</p>
+</div>
+
+<!-- ==================== SECTION 5 ==================== -->
+<hr class="divider">
+<h2 id="loops">5. Loops</h2>
+
+<p>A loop runs a block of code repeatedly. Python uses <strong>indentation</strong> (spaces) to define what's inside the loop — there are no curly braces like C or Java.</p>
+
+<h3>for loop — iterate over a sequence</h3>
+
+<pre><code><span class="c"># loop over numbers 0 through 4</span>
+<span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">5</span>):
+    <span class="b">print</span>(i)              <span class="c"># this is INSIDE the loop (indented 4 spaces)</span>
+
+<span class="b">print</span>(<span class="s">"done"</span>)             <span class="c"># this is OUTSIDE (back to no indent)</span>
+
+<span class="c"># output:</span>
+<span class="c"># 0</span>
+<span class="c"># 1</span>
+<span class="c"># 2</span>
+<span class="c"># 3</span>
+<span class="c"># 4</span>
+<span class="c"># done</span></code></pre>
+
+<p><strong>How indentation works:</strong> Everything indented under the <code>for</code> line runs on each loop pass. When you stop indenting, you're out of the loop. Standard is 4 spaces. <strong>Be consistent</strong> — mixing tabs and spaces will crash your program.</p>
+
+<h3>range() — generating numbers</h3>
+
+<pre><code><span class="b">range</span>(<span class="n">5</span>)          <span class="c"># 0, 1, 2, 3, 4           (stop before 5)</span>
+<span class="b">range</span>(<span class="n">1</span>, <span class="n">5</span>)       <span class="c"># 1, 2, 3, 4              (start at 1, stop before 5)</span>
+<span class="b">range</span>(<span class="n">0</span>, <span class="n">256</span>)     <span class="c"># 0, 1, 2, ... 255        (all possible byte values)</span>
+<span class="b">range</span>(<span class="n">0</span>, <span class="n">10</span>, <span class="n">2</span>)   <span class="c"># 0, 2, 4, 6, 8           (step by 2)</span></code></pre>
+
+<h3>Looping over bytes</h3>
+
+<pre><code>data <span class="o">=</span> <span class="s">b"\x41\x42\x43"</span>
+
+<span class="k">for</span> byte <span class="k">in</span> data:
+    <span class="b">print</span>(byte)
+<span class="c"># prints: 65, 66, 67 (the integer value of each byte)</span></code></pre>
+
+<h3>enumerate() — get index AND value</h3>
+
+<pre><code>data <span class="o">=</span> <span class="s">b"\x41\x42\x43"</span>
+
+<span class="k">for</span> i, byte <span class="k">in</span> <span class="b">enumerate</span>(data):
+    <span class="b">print</span>(i, <span class="b">hex</span>(byte))
+
+<span class="c"># output:</span>
+<span class="c"># 0 0x41</span>
+<span class="c"># 1 0x42</span>
+<span class="c"># 2 0x43</span></code></pre>
+
+<p><code>enumerate()</code> gives you both the position (index) and the value on each pass through the loop. <strong>You need this for rolling XOR</strong> — the key index depends on which position in the data you're at: <code>key[i % len(key)]</code>.</p>
+
+<h3>while loop — repeat until a condition is false</h3>
+
+<pre><code>count <span class="o">=</span> <span class="n">0</span>
+<span class="k">while</span> count <span class="o"><</span> <span class="n">3</span>:
+    <span class="b">print</span>(count)
+    count <span class="o">+=</span> <span class="n">1</span>         <span class="c"># += means "add and reassign"</span>
+
+<span class="c"># prints: 0, 1, 2</span></code></pre>
+
+<p><code>for</code> loops are for when you know what you're iterating over. <code>while</code> loops are for when you're waiting for a condition. Today you'll mostly use <code>for</code>.</p>
+
+<!-- ==================== SECTION 6 ==================== -->
+<hr class="divider">
+<h2 id="conditionals">6. Conditionals</h2>
+
+<p>Make decisions in your code with <code>if</code>, <code>elif</code> (else-if), and <code>else</code>:</p>
+
+<pre><code>key <span class="o">=</span> <span class="n">0x00</span>
+
+<span class="k">if</span> key <span class="o">==</span> <span class="n">0x00</span>:
+    <span class="b">print</span>(<span class="s">"bad key — XOR with 0x00 changes nothing"</span>)
+<span class="k">elif</span> key <span class="o">></span> <span class="n">0xFF</span>:
+    <span class="b">print</span>(<span class="s">"key too large for a single byte"</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">"key is valid"</span>)</code></pre>
+
+<p><strong>Syntax rules:</strong></p>
+<ul>
+  <li><code>==</code> compares two values. <code>=</code> assigns. <strong>Never</strong> mix them up.</li>
+  <li>The colon <code>:</code> at the end of <code>if</code>/<code>elif</code>/<code>else</code> is required.</li>
+  <li>Indentation defines what's inside each branch (same as loops).</li>
+  <li>You can have <code>if</code> alone, <code>if</code>/<code>else</code>, or <code>if</code>/<code>elif</code>/<code>elif</code>/…/<code>else</code>.</li>
+</ul>
+
+<p><strong>Comparison operators:</strong></p>
+
+<pre><code>x <span class="o">==</span> y     <span class="c"># equal</span>
+x <span class="o">!=</span> y     <span class="c"># not equal</span>
+x <span class="o"><</span> y      <span class="c"># less than</span>
+x <span class="o">></span> y      <span class="c"># greater than</span>
+x <span class="o"><=</span> y     <span class="c"># less than or equal</span>
+x <span class="o">>=</span> y     <span class="c"># greater than or equal</span></code></pre>
+
+<p><strong>Logical operators</strong> (combine conditions):</p>
+
+<pre><code><span class="c"># Python uses words, not symbols</span>
+<span class="k">if</span> key <span class="o">></span> <span class="n">0</span> <span class="k">and</span> key <span class="o"><=</span> <span class="n">0xFF</span>:        <span class="c"># both must be true</span>
+    <span class="b">print</span>(<span class="s">"single byte key"</span>)
+
+<span class="k">if</span> key <span class="o">==</span> <span class="n">0x00</span> <span class="k">or</span> key <span class="o">==</span> <span class="n">0xFF</span>:     <span class="c"># either one is true</span>
+    <span class="b">print</span>(<span class="s">"weak key"</span>)
+
+<span class="k">if</span> <span class="k">not</span> verbose:                     <span class="c"># flip true/false</span>
+    <span class="b">print</span>(<span class="s">"quiet mode"</span>)</code></pre>
+
+<h3>Checking if something exists</h3>
+
+<pre><code><span class="c"># check if a byte is in a bytes object</span>
+<span class="k">if</span> <span class="n">0x00</span> <span class="k">in</span> key_bytes:
+    <span class="b">print</span>(<span class="s">"warning: null byte in key"</span>)</code></pre>
+
+<!-- ==================== SECTION 7 ==================== -->
+<hr class="divider">
+<h2 id="lists">7. Lists &amp; Building Results</h2>
+
+<p>A <code>list</code> is an ordered collection you can grow and modify. This is how you'll build up your XOR'd output byte by byte.</p>
+
+<pre><code>results <span class="o">=</span> []              <span class="c"># create an empty list</span>
+results.append(<span class="n">0x41</span>)      <span class="c"># add to end → [0x41]</span>
+results.append(<span class="n">0x42</span>)      <span class="c"># → [0x41, 0x42]</span>
+results.append(<span class="n">0x43</span>)      <span class="c"># → [0x41, 0x42, 0x43]</span>
+
+<span class="b">len</span>(results)              <span class="c"># 3  (number of items)</span>
+results[<span class="n">0</span>]                <span class="c"># 0x41  (first element, index 0)</span>
+results[<span class="n">-1</span>]               <span class="c"># 0x43  (last element)</span></code></pre>
+
+<p>Lists can hold anything — integers, strings, even other lists. For XOR encoding, you'll fill a list with integers (the XOR'd byte values) then convert it to bytes at the end.</p>
+
+<h3>The pattern for XOR encoding</h3>
+
+<pre><code><span class="c"># 1. start with an empty list</span>
+encoded <span class="o">=</span> []
+
+<span class="c"># 2. loop through data, XOR each byte, add result to list</span>
+<span class="k">for</span> byte <span class="k">in</span> data:
+    encoded.append(byte <span class="o">^</span> key)
+
+<span class="c"># 3. convert the list of integers to a bytes object</span>
+encoded_bytes <span class="o">=</span> <span class="b">bytes</span>(encoded)</code></pre>
+
+<h3>Converting a list of integers to bytes</h3>
+
+<pre><code>numbers <span class="o">=</span> [<span class="n">0xE2</span>, <span class="n">0xCF</span>, <span class="n">0xA0</span>]
+raw <span class="o">=</span> <span class="b">bytes</span>(numbers)       <span class="c"># b'\xe2\xcf\xa0'</span></code></pre>
+
+<p>Each integer must be 0–255 (one byte). If any number is outside that range, Python throws an error.</p>
+
+<h3>Dictionaries (bonus — you'll use these heavily later)</h3>
+
+<p>Key-value pairs, like a lookup table:</p>
+
+<pre><code>result <span class="o">=</span> {
+    <span class="s">"port"</span>: <span class="n">80</span>,
+    <span class="s">"state"</span>: <span class="s">"open"</span>,
+    <span class="s">"ttl"</span>: <span class="n">64</span>
+}
+
+result[<span class="s">"port"</span>]             <span class="c"># 80</span>
+result[<span class="s">"service"</span>] <span class="o">=</span> <span class="s">"http"</span>  <span class="c"># add a new key-value pair</span></code></pre>
+
+<!-- ==================== SECTION 8 ==================== -->
+<hr class="divider">
+<h2 id="fileio">8. File I/O</h2>
+
+<p>Your encoder needs to read a payload file and write the encoded output. Python uses the <code>with open()</code> pattern.</p>
+
+<h3>Reading binary files</h3>
+
+<pre><code><span class="k">with</span> <span class="b">open</span>(<span class="s">"payload.bin"</span>, <span class="s">"rb"</span>) <span class="k">as</span> f:    <span class="c"># "rb" = read binary</span>
+    data <span class="o">=</span> f.read()                      <span class="c"># slurp ALL bytes into memory</span>
+
+<span class="b">print</span>(<span class="b">len</span>(data))                           <span class="c"># how many bytes in the file</span>
+<span class="b">print</span>(data[:<span class="n">10</span>])                             <span class="c"># first 10 bytes (a preview)</span></code></pre>
+
+<h3>Writing binary files</h3>
+
+<pre><code><span class="k">with</span> <span class="b">open</span>(<span class="s">"encoded.bin"</span>, <span class="s">"wb"</span>) <span class="k">as</span> f:    <span class="c"># "wb" = write binary</span>
+    f.write(encoded_bytes)                  <span class="c"># write your bytes to the file</span></code></pre>
+
+<h3>What <code>with</code> does and why you use it</h3>
+
+<p><code>with</code> automatically closes the file when the indented block ends. Without it:</p>
+
+<pre><code><span class="c"># without "with" — you have to close manually</span>
+f <span class="o">=</span> <span class="b">open</span>(<span class="s">"payload.bin"</span>, <span class="s">"rb"</span>)
+data <span class="o">=</span> f.read()
+f.close()   <span class="c"># if your code crashes before this line, the file stays locked open</span>
+
+<span class="c"># with "with" — automatic cleanup, even if something crashes</span>
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"payload.bin"</span>, <span class="s">"rb"</span>) <span class="k">as</span> f:
+    data <span class="o">=</span> f.read()
+<span class="c"># file is automatically closed here, no matter what</span></code></pre>
+
+<p>Always use <code>with</code>. There's no reason not to.</p>
+
+<h3>Mode strings</h3>
+
+<pre><code><span class="s">"r"</span>    <span class="c"># read text (default)</span>
+<span class="s">"rb"</span>   <span class="c"># read binary   ← always use this for payloads</span>
+<span class="s">"w"</span>    <span class="c"># write text (creates file or overwrites)</span>
+<span class="s">"wb"</span>   <span class="c"># write binary  ← always use this for encoded output</span>
+<span class="s">"a"</span>    <span class="c"># append text (adds to end of file)</span>
+<span class="s">"ab"</span>   <span class="c"># append binary</span></code></pre>
+
+<div class="callout callout-warning">
+  <div class="callout-label">Critical</div>
+  <p>Always use <code>"rb"</code> and <code>"wb"</code> (binary mode) for payloads, shellcode, or any encoded data. Text mode (<code>"r"</code> / <code>"w"</code>) converts line endings on some platforms and <strong>will corrupt your binary data</strong>. If your decoder outputs don't match, this is usually why.</p>
+</div>
+
+<!-- ==================== SECTION 9 ==================== -->
+<hr class="divider">
+<h2 id="fstrings">9. f-strings</h2>
+
+<p>f-strings let you embed variables and expressions directly into text. Put <code>f</code> before the quote and use <code>{}</code> around anything you want Python to evaluate:</p>
+
+<pre><code>filename <span class="o">=</span> <span class="s">"payload.bin"</span>
+size <span class="o">=</span> <span class="n">1024</span>
+key <span class="o">=</span> <span class="n">0xAA</span>
+
+<span class="b">print</span>(<span class="s">f"File: {filename}"</span>)                <span class="c"># File: payload.bin</span>
+<span class="b">print</span>(<span class="s">f"Size: {size} bytes"</span>)                <span class="c"># Size: 1024 bytes</span>
+<span class="b">print</span>(<span class="s">f"Key: {hex(key)}"</span>)                   <span class="c"># Key: 0xaa</span>
+<span class="b">print</span>(<span class="s">f"Key: 0x{key:02X}"</span>)                  <span class="c"># Key: 0xAA</span></code></pre>
+
+<h3>Format specs (the part after the colon)</h3>
+
+<pre><code>byte <span class="o">=</span> <span class="n">0x0A</span>
+
+<span class="s">f"{byte:02X}"</span>    <span class="c"># "0A"  → at least 2 digits, zero-padded, uppercase hex</span>
+<span class="s">f"{byte:02x}"</span>    <span class="c"># "0a"  → same but lowercase</span>
+<span class="s">f"{byte:08b}"</span>    <span class="c"># "00001010" → 8-digit binary, zero-padded</span>
+<span class="s">f"{byte:3d}"</span>     <span class="c"># " 10"  → at least 3 digits, space-padded, decimal</span></code></pre>
+
+<p>You'll use <code>:02X</code> constantly when printing byte values. It makes <code>0xA</code> print as <code>0A</code> instead of just <code>A</code>.</p>
+
+<h3>Printing bytes as hex strings</h3>
+
+<pre><code>data <span class="o">=</span> <span class="s">b"\xDE\xAD\xBE\xEF"</span>
+
+<span class="c"># method 1: the .hex() method</span>
+<span class="b">print</span>(data.hex())          <span class="c"># "deadbeef"</span>
+
+<span class="c"># method 2: formatted with \x prefix (shellcode style)</span>
+<span class="b">print</span>(<span class="s">""</span>.join(<span class="s">f"\\x{b:02X}"</span> <span class="k">for</span> b <span class="k">in</span> data))
+<span class="c"># \xDE\xAD\xBE\xEF</span></code></pre>
+
+<p>Don't worry about understanding that second line fully yet — it uses a "generator expression" which you'll learn on Day 4. For now just know the pattern exists.</p>
+
+<!-- ==================== SECTION 10 ==================== -->
+<hr class="divider">
+<h2 id="together">10. Putting It All Together</h2>
+
+<p>Here's how all the pieces from this lesson connect to build a single-byte XOR encoder. Read this carefully — this is the complete pattern:</p>
+
+<pre><code><span class="c"># 1. Read the payload file as raw bytes</span>
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"payload.bin"</span>, <span class="s">"rb"</span>) <span class="k">as</span> f:
+    data <span class="o">=</span> f.read()
+
+<span class="c"># 2. Set up the key and an empty list for results</span>
+key <span class="o">=</span> <span class="n">0xAA</span>
+encoded <span class="o">=</span> []
+
+<span class="c"># 3. XOR each byte with the key, collect the results</span>
+<span class="k">for</span> byte <span class="k">in</span> data:
+    encoded.append(byte <span class="o">^</span> key)
+
+<span class="c"># 4. Convert list of integers to a bytes object</span>
+encoded_bytes <span class="o">=</span> <span class="b">bytes</span>(encoded)
+
+<span class="c"># 5. Write the encoded result to a file</span>
+<span class="k">with</span> <span class="b">open</span>(<span class="s">"encoded.bin"</span>, <span class="s">"wb"</span>) <span class="k">as</span> f:
+    f.write(encoded_bytes)
+
+<span class="c"># 6. Verify: decode it back and check it matches</span>
+decoded <span class="o">=</span> []
+<span class="k">for</span> byte <span class="k">in</span> encoded_bytes:
+    decoded.append(byte <span class="o">^</span> key)
+
+<span class="b">print</span>(data <span class="o">==</span> <span class="b">bytes</span>(decoded))   <span class="c"># True — round-trip works!</span></code></pre>
+
+<p>That's a working single-byte XOR encoder in ~15 lines. Now you're going to build the real thing — with multi-byte key support, CLI arguments, and proper output.</p>
+
+<!-- ==================== TASK ==================== -->
+<hr class="divider">
+<h2 id="task">Your Task</h2>
+
+<div class="task-box">
+<h3>Build: xor_encoder.py</h3>
+
+<p>A command-line XOR payload encoder/decoder that supports both single-byte and multi-byte (rolling) keys.</p>
+
+<p><strong>Requirements:</strong></p>
+
+<ol>
+  <li><strong>Read</strong> an input file (the payload) as raw bytes</li>
+  <li><strong>XOR</strong> every byte with a key — support both:
+    <ul>
+      <li>Single-byte key (e.g., <code>AA</code>)</li>
+      <li>Multi-byte rolling key (e.g., <code>DEADBEEF</code>) — cycle through the key bytes using modulo</li>
+    </ul>
+  </li>
+  <li><strong>Write</strong> the encoded output to a new file</li>
+  <li><strong>Print a summary</strong> showing: input file, output file, key (in hex), file size in bytes, and the first 16 bytes of both input and output in hex</li>
+  <li><strong>Verify</strong>: after encoding, decode the output back and confirm it matches the original (print pass or fail)</li>
+</ol>
+
+<p><strong>How it should run:</strong></p>
+
+<pre><code><span class="c"># single byte key</span>
+$ python3 xor_encoder.py payload.bin encoded.bin AA
+
+<span class="c"># multi-byte key</span>
+$ python3 xor_encoder.py payload.bin encoded.bin DEADBEEF
+
+<span class="c"># decoding is the same command (XOR is its own inverse)</span>
+$ python3 xor_encoder.py encoded.bin decoded.bin DEADBEEF</code></pre>
+
+<p><strong>Hints you'll need:</strong></p>
+
+<p><em>Getting command-line arguments:</em></p>
+
+<pre><code><span class="k">import</span> sys
+
+<span class="c"># sys.argv is a list of everything typed on the command line</span>
+<span class="c"># sys.argv[0] is the script name itself ("xor_encoder.py")</span>
+<span class="c"># sys.argv[1] is the first argument after the script name</span>
+<span class="c"># sys.argv[2] is the second, etc.</span>
+
+input_file <span class="o">=</span> sys.argv[<span class="n">1</span>]   <span class="c"># "payload.bin"</span>
+output_file <span class="o">=</span> sys.argv[<span class="n">2</span>]  <span class="c"># "encoded.bin"</span>
+key_hex <span class="o">=</span> sys.argv[<span class="n">3</span>]      <span class="c"># "DEADBEEF"</span></code></pre>
+
+<p><em>Converting the hex key string to bytes:</em></p>
+
+<pre><code>key_hex <span class="o">=</span> <span class="s">"DEADBEEF"</span>
+key_bytes <span class="o">=</span> <span class="b">bytes</span>.fromhex(key_hex)  <span class="c"># b'\xde\xad\xbe\xef'</span>
+
+<span class="c"># now key_bytes[0] is 0xDE, key_bytes[1] is 0xAD, etc.</span>
+<span class="c"># len(key_bytes) is 4</span></code></pre>
+
+<p><em>Creating a test file:</em></p>
+
+<pre><code>$ echo "this is a test payload for XOR encoding" > test_payload.txt</code></pre>
+
+<p><strong>Stretch goals</strong> (if you finish fast):</p>
+<ul>
+  <li>Add a <code>--hex-output</code> mode that prints the full encoded output as shellcode format: <code>\xDE\xAD\xBE\xEF</code></li>
+  <li>Warn the user if the key contains <code>0x00</code> (null bytes in the key create null bytes in the output, which breaks C-string based payloads)</li>
+  <li>Print a hex dump comparing first 64 bytes side-by-side: original on the left, encoded on the right</li>
+</ul>
+</div>
+
+<p style="margin-top: 2rem; color: var(--text-muted);">Go build it. When you're done, bring the code back and I'll review it.</p>
+
+</div>
+</body>
+</html>
